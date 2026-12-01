@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Speak Lab · Test de niveau</title>
+<meta name="description" content="Speak Lab, espace élève : un test de niveau d'anglais à l'oral, à faire sur ton téléphone.">
+<meta name="theme-color" content="#18191b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff4a1f'/%3E%3Cpath d='M20 54c0-6-1-10-2-13-6-4-9-11-8-19C11 11 19 6 28 6c11 0 16 6 17 12l1 6c1 3 5 6 5 8 0 2-2 2-4 2l1 3-2 1 2 1c0 2-1 3-2 3 1 2 0 4-2 4-3 1-8 1-10 2-1 4 0 5 2 6z' fill='%2318191b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #eff0f1; --card: #ffffff; --ink: #18191b; --mute: #63656a; --line: #d7d8dc; --line-deep: #c3c4c9;
+  --acc: #ff4a1f; --acc-deep: #b52c0a; --acc-soft: #ffe3d9; --dark: #18191b;
+  --font: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 18px; line-height: 1.4; -webkit-font-smoothing: antialiased; min-height: 100svh; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+button { font: inherit; color: inherit; }
+::selection { background: var(--acc); color: #fff; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.top { background: var(--dark); color: #eff0f1; padding: calc(12px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); }
+.top__in { max-width: 680px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+.brand { font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
+.brand span { color: var(--acc); }
+.bar { flex: 1; height: 14px; background: #2e3034; border-radius: 999px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--acc); border-radius: 999px; transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+.app { max-width: 680px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 26px; overflow: hidden; display: grid; grid-template-rows: 1fr auto; min-height: min(78svh, 760px); }
+.body { padding: 22px clamp(18px, 5vw, 40px) 26px; display: grid; gap: 20px; align-content: start; }
+.step { font-size: 14px; font-weight: 800; color: var(--acc-deep); }
+.title { font-size: clamp(25px, 6vw, 32px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-top: -12px; }
+.lead { color: var(--mute); }
+.screen > *, .body > *, .field > *, .talk > * { min-width: 0; }
+.screen { display: grid; gap: 20px; animation: in 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.screen[hidden] { display: none; }
+@keyframes in { from { opacity: 0; transform: translateX(26px); } }
+.foot { border-top: 2px solid var(--line); padding: 16px clamp(18px, 5vw, 40px) 18px; display: flex; gap: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.foot[hidden] { display: none; }
+.foot .hint { font-size: 14px; color: var(--mute); flex: 1 1 200px; }
+
+/* chunky controls */
+.chunk { font-weight: 800; font-size: 16px; letter-spacing: 0.04em; text-transform: uppercase; border: 0; border-radius: 16px; padding: 15px 22px; cursor: pointer; background: var(--acc); color: #fff; box-shadow: 0 5px 0 var(--acc-deep); transition: transform 90ms ease, box-shadow 90ms ease, filter 150ms ease; min-width: 160px; }
+.chunk:hover { filter: brightness(1.06); }
+.chunk:active { transform: translateY(5px); box-shadow: 0 0 0 var(--acc-deep); }
+.chunk[disabled] { background: #e7e8eb; color: #707277; box-shadow: 0 5px 0 #d2d3d7; cursor: not-allowed; filter: none; transform: none; }
+.chunk--ghost { background: var(--card); color: var(--mute); border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line-deep); }
+.chunk--ghost:active { box-shadow: 0 0 0 var(--line-deep); transform: translateY(4px); }
+.tile { text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 18px; box-shadow: 0 4px 0 var(--line); padding: 14px 16px; cursor: pointer; transition: transform 90ms ease, box-shadow 90ms ease, border-color 150ms ease, background-color 150ms ease; font-weight: 600; }
+.tile:hover { background: #f7f7f8; }
+.tile:active { transform: translateY(4px); box-shadow: 0 0 0 var(--line); }
+.tile[aria-checked=true], .tile[aria-pressed=true] { border-color: var(--acc); background: var(--acc-soft); box-shadow: 0 4px 0 var(--acc); }
+
+/* the character */
+.talk { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: end; }
+.mascot { width: 96px; height: auto; display: block; transform-origin: 40% 100%; }
+.mascot__head { fill: var(--ink); }
+.mascot__waves path { fill: none; stroke: var(--acc); stroke-width: 6; stroke-linecap: round; }
+.bubble { position: relative; border: 2px solid var(--line); border-radius: 20px; padding: 14px 16px; margin-bottom: 22px; font-weight: 800; font-size: 19px; letter-spacing: -0.01em; line-height: 1.25; }
+.bubble::before { content: ""; position: absolute; left: -11px; bottom: 16px; width: 18px; height: 18px; background: var(--card); border-left: 2px solid var(--line); border-bottom: 2px solid var(--line); transform: rotate(45deg); }
+.happy .mascot { animation: hop 620ms cubic-bezier(0.3, 0, 0.3, 1) 3; }
+@keyframes hop { 0%, 100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-14px) rotate(-6deg); } 70% { transform: rotate(2deg); } }
+
+/* welcome */
+.parts { list-style: none; padding: 0; display: grid; gap: 10px; }
+.parts li { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; background: #f6f6f7; border-radius: 14px; padding: 10px 14px; }
+.parts .ico { width: 40px; height: 40px; border-radius: 12px; background: var(--acc-soft); display: grid; place-items: center; }
+.parts .ico svg { width: 22px; height: 22px; fill: none; stroke: var(--acc-deep); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.parts b { display: block; }
+.parts small { color: var(--mute); font-size: 14px; }
+.parts .min { font-size: 14px; color: var(--mute); font-weight: 600; white-space: nowrap; }
+.field { display: grid; gap: 6px; }
+.field label { font-weight: 800; font-size: 15px; }
+.field small { color: var(--mute); font-size: 14px; }
+.field input { width: 100%; min-width: 0; font: inherit; font-size: 18px; font-weight: 600; padding: 13px 14px; border: 2px solid var(--line); border-radius: 14px; background: #fff; text-transform: uppercase; letter-spacing: 0.04em; }
+.field input:focus { outline: none; border-color: var(--acc); }
+.row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.row3 .tile { text-align: center; font-weight: 800; padding: 13px 4px; font-size: clamp(14px, 4vw, 18px); }
+.privacy { font-size: 14px; color: var(--mute); background: #f6f6f7; border-radius: 14px; padding: 12px 14px; }
+
+/* listening */
+.clip { border: 2px solid var(--line); border-radius: 20px; padding: 14px; display: grid; gap: 10px; }
+.player { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; }
+.play { width: 64px; height: 64px; border-radius: 50%; border: 0; background: var(--acc); box-shadow: 0 5px 0 var(--acc-deep); cursor: pointer; display: grid; place-items: center; transition: transform 90ms ease, box-shadow 90ms ease; }
+.play:active { transform: translateY(5px); box-shadow: 0 0 0 var(--acc-deep); }
+.play[disabled] { background: #e7e8eb; box-shadow: 0 5px 0 #d2d3d7; cursor: not-allowed; }
+.play svg { width: 24px; height: 24px; fill: #fff; }
+.play .i-pause { display: none; }
+.play.is-on .i-play { display: none; }
+.play.is-on .i-pause { display: block; }
+.track { height: 10px; background: #e7e8eb; border-radius: 999px; overflow: hidden; }
+.track i { display: block; height: 100%; width: 0; background: var(--acc); }
+.pinfo { display: flex; justify-content: space-between; font-size: 14px; color: var(--mute); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.src { font-size: 13px; color: var(--mute); }
+.src a { color: inherit; }
+.q { display: grid; gap: 10px; }
+.q p { font-weight: 800; }
+.opts { display: grid; gap: 10px; }
+.err { color: var(--acc-deep); font-size: 14px; font-weight: 600; }
+
+/* build the sentence */
+.answer { min-height: 66px; border-bottom: 2px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; padding: 8px 0 12px; }
+.bank { display: flex; flex-wrap: wrap; gap: 8px; }
+.word { border: 2px solid var(--line); border-radius: 14px; box-shadow: 0 3px 0 var(--line); background: #fff; padding: 9px 13px; font-weight: 700; cursor: pointer; transition: transform 90ms ease, box-shadow 90ms ease, opacity 150ms ease; }
+.word:active { transform: translateY(3px); box-shadow: none; }
+.word.is-used { opacity: 0.25; pointer-events: none; }
+.answer .word { border-color: var(--acc); box-shadow: 0 3px 0 var(--acc); background: var(--acc-soft); }
+
+/* can-do */
+.cando { border: 2px solid var(--line); border-radius: 18px; padding: 14px 16px; display: grid; gap: 12px; }
+.cando p { font-weight: 600; }
+.cando .row3 .tile { padding: 10px 8px; font-size: 15px; }
+.credit { font-size: 13px; color: var(--mute); }
+.credit a { color: inherit; }
+
+/* speaking */
+.prompt { background: var(--dark); color: #eff0f1; border-radius: 20px; padding: 18px; display: grid; gap: 8px; }
+.prompt b { font-size: 21px; letter-spacing: -0.02em; line-height: 1.2; }
+.prompt span { color: #b9bbc0; font-size: 15px; }
+.rec { display: grid; justify-items: center; gap: 12px; }
+.ring { position: relative; width: min(190px, 52vw); aspect-ratio: 1; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 14; }
+.ring .trk { stroke: #e7e8eb; }
+.ring .val { stroke: var(--acc); stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.ring__num { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 44px; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.ring__lab { position: absolute; left: 0; right: 0; bottom: 24%; text-align: center; font-size: 13px; font-weight: 800; color: var(--mute); text-transform: uppercase; letter-spacing: 0.06em; }
+.recdot { width: 12px; height: 12px; border-radius: 50%; background: var(--acc); display: inline-block; margin-right: 6px; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0.2; } }
+.row-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+audio.mine { width: 100%; }
+.crit { display: grid; gap: 10px; }
+.crit .tile { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: center; }
+.box { width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--line-deep); display: grid; place-items: center; background: #fff; }
+.tile[aria-checked=true] .box { background: var(--acc); border-color: var(--acc); }
+.box svg { width: 15px; height: 15px; fill: none; stroke: #fff; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.tile[aria-checked=true] .box svg { opacity: 1; }
+
+/* results */
+.levels { display: grid; gap: 12px; }
+.lv { display: grid; gap: 6px; }
+.lv__top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 800; }
+.lv__top em { font-style: normal; color: var(--acc-deep); font-size: 22px; letter-spacing: -0.02em; }
+.scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.scale i { height: 12px; border-radius: 999px; background: #e7e8eb; }
+.scale i.on { background: var(--acc); }
+.scale i.half { background: linear-gradient(90deg, var(--acc) 50%, #e7e8eb 50%); }
+.scale-l { display: grid; grid-template-columns: repeat(4, 1fr); font-size: 12px; color: var(--mute); font-weight: 600; }
+.codebox { background: var(--dark); color: #fff; border-radius: 20px; padding: 18px; display: grid; gap: 12px; }
+.codebox p { font-size: 15px; color: #c9cacd; }
+.code { font-size: clamp(19px, 5vw, 28px); font-weight: 800; letter-spacing: 0.03em; overflow-wrap: anywhere; user-select: all; font-variant-numeric: tabular-nums; }
+.copy { justify-self: start; }
+.advice { border: 2px solid var(--line); border-radius: 18px; padding: 14px 16px; display: grid; gap: 6px; }
+.advice b { font-size: 17px; }
+.small { font-size: 14px; color: var(--mute); }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--mute); text-decoration: underline; cursor: pointer; font-size: 15px; }
+
+@media (max-width: 420px) {
+  .talk { grid-template-columns: 70px minmax(0, 1fr); }
+  .mascot { width: 70px; }
+  .bubble { font-size: 17px; }
+  .foot .chunk { flex: 1; }
+  .parts .min { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top__in">
+    <span class="brand">Speak Lab <span>·</span> élève</span>
+    <div class="bar" role="progressbar" aria-label="Progression du test" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="fill"></i></div>
+  </div>
+</header>
+
+<main class="app">
+  <div class="card">
+    <div class="body" aria-live="polite">
+      <p class="step" id="step">Test de niveau</p>
+
+      <!-- 0. welcome -->
+      <section class="screen" data-s="welcome">
+        <h1 class="title">Où en es-tu à l'oral&nbsp;?</h1>
+        <div class="talk">
+          <span class="mascot-slot"></span>
+          <div class="bubble">Salut&nbsp;! Quatre parties, une quinzaine de minutes. Mets tes écouteurs.</div>
+        </div>
+        <ul class="parts">
+          <li><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M3 14h4v6H3zM17 14h4v6h-4z"/></svg></span><span><b>Écouter</b><small>4 extraits de VOA Learning English</small></span><span class="min">6 min</span></li>
+          <li><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="7" height="10" rx="2"/><rect x="14" y="7" width="7" height="10" rx="2"/></svg></span><span><b>Construire des phrases</b><small>Remettre les mots dans l'ordre</small></span><span class="min">2 min</span></li>
+          <li><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Ce que je sais faire</b><small>9 phrases du CECRL</small></span><span class="min">3 min</span></li>
+          <li><span class="ico"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b>Parler</b><small>1 minute 30 sur un sujet</small></span><span class="min">3 min</span></li>
+        </ul>
+        <div class="field">
+          <label for="f-class">Code de la classe</label>
+          <input id="f-class" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex. 2NDEB">
+          <small>Ton professeur te le donne.</small>
+        </div>
+        <div class="field">
+          <label for="f-nick">Ton pseudo</label>
+          <input id="f-nick" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex. LOU22">
+          <small>Pas ton nom de famille.</small>
+        </div>
+        <div class="field">
+          <span class="sr" id="lvl-l">Ta classe</span>
+          <label aria-hidden="true">Ta classe</label>
+          <div class="row3" role="radiogroup" aria-labelledby="lvl-l">
+            <button class="tile" type="button" role="radio" aria-checked="false" data-grade="0">Seconde</button>
+            <button class="tile" type="button" role="radio" aria-checked="false" data-grade="1">Première</button>
+            <button class="tile" type="button" role="radio" aria-checked="false" data-grade="2">Terminale</button>
+          </div>
+        </div>
+        <p class="privacy">Rien n'est envoyé sur internet. À la fin, tu obtiens un code à donner à ton professeur. Ton enregistrement reste sur ton téléphone.</p>
+      </section>
+
+      <!-- 1. listening -->
+      <section class="screen" data-s="listen" hidden>
+        <h2 class="title">Écoute et réponds</h2>
+        <p class="lead">Lis les questions, puis écoute l'extrait. Tu as deux écoutes.</p>
+        <div class="clip">
+          <div class="player">
+            <button class="play" id="play" type="button" aria-label="Écouter l'extrait"><svg class="i-play" viewBox="0 0 10 12"><path d="M1 0l9 6-9 6z"/></svg><svg class="i-pause" viewBox="0 0 12 12"><path d="M1 0h3.5v12H1zM7.5 0H11v12H7.5z"/></svg></button>
+            <div><div class="track"><i id="track"></i></div><div class="pinfo"><span id="ptime">0:00</span><span id="plays">2 écoutes</span></div></div>
+          </div>
+          <p class="err" id="perr" hidden>Le son ne se charge pas. Vérifie ta connexion, ou passe à la suite.</p>
+          <p class="src" id="psrc"></p>
+        </div>
+        <div id="qs"></div>
+        <audio id="audio" preload="none"></audio>
+      </section>
+
+      <!-- 2. build -->
+      <section class="screen" data-s="build" hidden>
+        <h2 class="title">Remets la phrase dans l'ordre</h2>
+        <p class="lead">Touche les blocs dans le bon ordre. Touche un bloc en haut pour le retirer.</p>
+        <div class="answer" id="answer" aria-label="Ta phrase"></div>
+        <div class="bank" id="bank"></div>
+        <p class="src" id="bsrc"></p>
+      </section>
+
+      <!-- 3. can-do -->
+      <section class="screen" data-s="cando" hidden>
+        <h2 class="title" id="cd-title">Ce que je sais faire</h2>
+        <p class="lead" id="cd-lead"></p>
+        <div id="cds" style="display:grid;gap:12px"></div>
+        <p class="credit">Phrases officielles de la grille d'autoévaluation du CECRL, © Union européenne et Conseil de l'Europe, 2004-2020, <a href="https://europass.europa.eu/system/files/2020-05/CEFR%20self-assessment%20grid%20FR.pdf" target="_blank" rel="noopener">Europass</a>.</p>
+      </section>
+
+      <!-- 4. speak -->
+      <section class="screen" data-s="speak" hidden>
+        <h2 class="title">À toi de parler</h2>
+        <div class="prompt"><b lang="en">Talk about a goal you have for this year. Why is it important to you, and how will you reach it?</b><span>30 secondes pour te préparer, puis jusqu'à 1 min 30 pour parler.</span></div>
+        <div class="rec">
+          <div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="86"/><circle class="val" id="ring" cx="100" cy="100" r="86"/></svg><div class="ring__num" id="rnum">0:30</div><div class="ring__lab" id="rlab">Préparation</div></div>
+          <p class="small" id="rstate">Touche « Je commence » quand tu es prêt.</p>
+          <div class="row-btns">
+            <button class="chunk" id="r-go" type="button">Je commence</button>
+            <button class="chunk chunk--ghost" id="r-stop" type="button" hidden>J'ai fini</button>
+          </div>
+          <audio class="mine" id="mine" controls hidden></audio>
+        </div>
+        <div class="crit" id="crit" hidden>
+          <p style="font-weight:800">Écoute-toi, puis coche ce que tu as réussi.</p>
+        </div>
+      </section>
+
+      <!-- 5. results -->
+      <section class="screen" data-s="result" hidden>
+        <h2 class="title">Ton niveau estimé</h2>
+        <div class="talk happy" id="r-talk">
+          <span class="mascot-slot"></span>
+          <div class="bubble" id="r-msg">Bravo, c'est fini&nbsp;!</div>
+        </div>
+        <div class="levels" id="levels"></div>
+        <p class="small">C'est une estimation pour t'aider à progresser, pas une note ni une certification.</p>
+        <div class="codebox">
+          <p>Ton code : copie-le et envoie-le à ton professeur sur Pronote ou l'ENT.</p>
+          <span class="code" id="code"></span>
+          <button class="chunk copy" id="copy" type="button">Copier le code</button>
+        </div>
+        <div class="advice" id="advice"></div>
+        <button class="linkbtn" id="again" type="button">Refaire le test</button>
+      </section>
+    </div>
+    <div class="foot">
+      <span class="hint" id="hint"></span>
+      <button class="chunk" id="next" type="button" disabled>Commencer</button>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var MASCOT = '<svg class="mascot" viewBox="0 0 150 128" aria-hidden="true"><path class="mascot__head" d="M 30.0 124.0 C 31.0 112.0 28.0 100.0 26.0 92.0 C 14.0 84.0 5.0 68.0 6.0 50.0 C 7.0 22.0 26.0 4.0 48.0 4.0 C 72.0 4.0 85.0 16.0 86.0 30.0 C 87.0 36.0 87.0 41.0 88.0 44.0 C 91.0 50.0 100.0 57.0 100.0 62.0 C 100.0 66.0 95.0 67.0 92.0 67.0 C 94.0 68.5 95.0 71.0 95.0 73.0 L 90.5 74.5 L 94.0 77.0 C 95.0 80.0 93.0 83.0 90.0 84.0 C 92.0 87.0 90.0 91.0 86.0 92.0 C 80.0 94.0 70.0 94.0 66.0 97.0 C 64.0 106.0 66.0 118.0 70.0 124.0 Z"/><g class="mascot__waves" transform="translate(104 74)"><path d="M0 -10 A10 10 0 0 1 0 10"/><path d="M8 -20 A22 22 0 0 1 8 20"/><path d="M16 -30 A34 34 0 0 1 16 30"/></g></svg>';
+  document.querySelectorAll('.mascot-slot').forEach(function (s) { s.outerHTML = MASCOT; });
+
+  /* ---------- content ----------
+     Recordings and sentences: VOA Learning English, produced by the Voice of America (public domain, credit VOA).
+     Each clip plays only its opening; the questions are about that opening. */
+  var CLIPS = [
+    { lvl: 1, end: 80, src: 'https://voa-audio.voanews.eu/vle/2017/08/31/3bf697ff-3ef5-4d59-8dcd-52613e2e7e9d.mp3',
+      title: "Let's Learn English Level 2, Lesson 1: Budget Cuts", url: 'https://learningenglish.voanews.com/a/lets-learn-english-level-2-lesson1/3960391.html',
+      qs: [ { q: 'What does Anna hope the meeting is about?', o: ['Everyone is getting a raise.', 'A new boss is arriving.', 'The office is closing for a holiday.'], a: 0 },
+            { q: 'Who has been talking about budget cuts?', o: ['Amelia', 'Mark in Accounting', 'The boss'], a: 1 } ] },
+    { lvl: 1.5, end: 75, src: 'https://voa-audio.voanews.eu/vle/2025/03/05/e897fcf6-3ce1-4da9-a5cf-08dd5afe0892.mp3',
+      title: 'Wilbur and Orville Wright: The First Airplane', url: 'https://learningenglish.voanews.com/a/wilbur-and-orville-wright-the-first-airplane/7998765.html',
+      qs: [ { q: 'When was Wilbur Wright born?', o: ['In 1903', 'In 1867', 'In 1876'], a: 1 },
+            { q: 'Where was his brother Orville born?', o: ['In Kitty Hawk, North Carolina', 'In Melville, Indiana', 'In Dayton, Ohio'], a: 2 } ] },
+    { lvl: 2, end: 80, src: 'https://voa-audio.voanews.eu/vle/2016/05/10/1218eeec-46d7-476f-9689-0530315f048d.mp3',
+      title: 'Start New Year by Setting Reasonable Learning Goals', url: 'https://learningenglish.voanews.com/a/start-the-new-year-by-setting-reasonable-learning-goals-/3637982.html',
+      qs: [ { q: 'According to the report, what can make learning a language easier?', o: ['Watching films with subtitles', 'Setting goals', 'Studying grammar every day'], a: 1 },
+            { q: 'What will probably happen if you set unreasonable goals?', o: ['You will become discouraged.', 'You will learn faster.', 'You will lose your accent.'], a: 0 } ] },
+    { lvl: 3, end: 85, src: 'https://voa-audio.voanews.eu/vle/2022/03/08/38586d02-2000-4482-b953-09fd438a621b.mp3',
+      title: 'Teachers Use Games for More Enjoyable Learning', url: 'https://learningenglish.voanews.com/a/teachers-use-games-for-more-enjoyable-learning/6474764.html',
+      qs: [ { q: 'In Wordle, how many chances do players get to guess the word?', o: ['Five', 'Six', 'Ten'], a: 1 },
+            { q: 'Why do teachers use "gamification", according to the report?', o: ["To keep students' interest", 'To replace homework', 'To test students more often'], a: 0 } ] }
+  ];
+  var BUILD = [
+    { lvl: 1, parts: ['And', 'my boss', 'has called', 'a meeting.'], src: 0 },
+    { lvl: 1.5, parts: ['His brother Orville', 'was born', 'four years later', 'in Dayton, Ohio.'], src: 1 },
+    { lvl: 2, parts: ['This process', 'can become', 'easier', 'if you', 'set goals.'], src: 2 },
+    { lvl: 3, parts: ['Creative teachers', 'have long found', 'games could make', 'their classes', 'more enjoyable', 'for students.'], src: 3 }
+  ];
+  var CANDO = [
+    { skill: 'Écouter', lead: 'Pour chaque phrase, dis honnêtement si c’est vrai pour toi en anglais.', items: [
+      "Je peux comprendre des expressions et un vocabulaire très fréquent relatifs à ce qui me concerne de très près (par ex. moi-même, ma famille, les achats, l’environnement proche, le travail). Je peux saisir l'essentiel d'annonces et de messages simples et clairs.",
+      "Je peux comprendre les points essentiels quand un langage clair et standard est utilisé et s’il s’agit de sujets familiers concernant le travail, l’école, les loisirs, etc. Je peux comprendre l'essentiel de nombreuses émissions de radio ou de télévision sur l'actualité ou sur des sujets qui m’intéressent à titre personnel ou professionnel si l’on parle d'une façon relativement lente et distincte.",
+      "Je peux comprendre des conférences et des discours assez longs et même suivre une argumentation complexe si le sujet m'en est relativement familier. Je peux comprendre la plupart des émissions de télévision sur l'actualité et les informations. Je peux comprendre la plupart des films en langue standard." ] },
+    { skill: 'Prendre part à une conversation', lead: 'Parler avec quelqu’un, en anglais.', items: [
+      "Je peux communiquer lors de tâches simples et habituelles ne demandant qu'un échange d'information simple et direct sur des sujets et des activités familiers. Je peux avoir des échanges très brefs même si, en règle générale, je ne comprends pas assez pour poursuivre une conversation.",
+      "Je peux faire face à la majorité des situations que l'on peut rencontrer au cours d'un voyage dans une région où la langue est parlée. Je peux prendre part sans préparation à une conversation sur des sujets familiers ou d'intérêt personnel ou qui concernent la vie quotidienne (par exemple famille, loisirs, travail, voyage et actualité).",
+      "Je peux communiquer avec un degré de spontanéité et d'aisance qui rende possible une interaction normale avec un locuteur natif. Je peux participer activement à une conversation dans des situations familières, présenter et défendre mes opinions." ] },
+    { skill: 'S’exprimer oralement en continu', lead: 'Parler seul, sans être interrompu, en anglais.', items: [
+      "Je peux utiliser une série de phrases ou d'expressions pour décrire en termes simples ma famille et d'autres gens, mes conditions de vie, ma formation et mon activité professionnelle actuelle ou récente.",
+      "Je peux articuler des expressions de manière simple afin de raconter des expériences et des événements, mes rêves, mes espoirs ou mes buts. Je peux brièvement donner les raisons et explications de mes opinions ou projets. Je peux raconter une histoire ou l'intrigue d'un livre ou d'un film et exprimer mes réactions.",
+      "Je peux m'exprimer de façon claire et détaillée sur une grande gamme de sujets relatifs à mes centres d'intérêt. Je peux développer un point de vue sur un sujet d’actualité et expliquer les avantages et les inconvénients de différentes possibilités." ] }
+  ];
+  var CRIT = [
+    "J'ai parlé au moins une minute.",
+    "J'ai expliqué pourquoi (<i lang=\"en\">because, so, that's why</i>…).",
+    "J'ai parlé de l'avenir (<i lang=\"en\">I will, I'm going to, I'd like to</i>…).",
+    "J'ai continué sans trop m'arrêter pour chercher mes mots."
+  ];
+  var LV = ['A1', 'A2', 'B1', 'B2'];
+  var CHECK = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+
+  /* ---------- state ---------- */
+  var S = { cls: '', nick: '', grade: -1, listen: [], build: [], cando: [], crit: [0, 0, 0, 0], recorded: false };
+  var flow = [];
+  CLIPS.forEach(function (c, i) { flow.push({ s: 'listen', i: i }); });
+  BUILD.forEach(function (b, i) { flow.push({ s: 'build', i: i }); });
+  CANDO.forEach(function (c, i) { flow.push({ s: 'cando', i: i }); });
+  flow.push({ s: 'speak' });
+  flow.unshift({ s: 'welcome' });
+  flow.push({ s: 'result' });
+  var pos = 0;
+  var screens = {}; document.querySelectorAll('.screen').forEach(function (el) { screens[el.dataset.s] = el; });
+  var next = $('next'), hint = $('hint');
+
+  function show() {
+    var f = flow[pos];
+    Object.keys(screens).forEach(function (k) { screens[k].hidden = k !== f.s; });
+    var pct = Math.round(pos / (flow.length - 1) * 100);
+    $('fill').style.width = pct + '%'; $('bar').setAttribute('aria-valuenow', pct);
+    stopAudio(); hint.textContent = '';
+    var label = { welcome: 'Test de niveau', listen: 'Partie 1 sur 4 · Écouter', build: 'Partie 2 sur 4 · Construire des phrases', cando: 'Partie 3 sur 4 · Ce que je sais faire', speak: 'Partie 4 sur 4 · Parler', result: 'Résultat' }[f.s];
+    $('step').textContent = label + (f.s === 'listen' ? ' · extrait ' + (f.i + 1) + ' sur 4' : f.s === 'build' ? ' · phrase ' + (f.i + 1) + ' sur 4' : f.s === 'cando' ? ' · ' + (f.i + 1) + ' sur 3' : '');
+    next.parentNode.hidden = f.s === 'result';
+    next.textContent = f.s === 'welcome' ? 'Commencer' : 'Continuer';
+    ({ welcome: welcome, listen: listen, build: build, cando: cando, speak: speak, result: result })[f.s](f.i);
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  function go() { pos += 1; show(); }
+  next.addEventListener('click', function () { if (!next.disabled) go(); });
+
+  /* ---------- welcome ---------- */
+  function clean(v, n) { return v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, n); }
+  function checkWelcome() { next.disabled = !(S.cls.length >= 2 && S.nick.length >= 2 && S.grade >= 0); hint.textContent = next.disabled ? 'Remplis les trois champs pour commencer.' : ''; }
+  function welcome() {
+    $('f-class').value = S.cls; $('f-nick').value = S.nick; checkWelcome();
+  }
+  $('f-class').addEventListener('input', function () { this.value = clean(this.value, 8); S.cls = this.value; checkWelcome(); });
+  $('f-nick').addEventListener('input', function () { this.value = clean(this.value, 12); S.nick = this.value; checkWelcome(); });
+  document.querySelectorAll('[data-grade]').forEach(function (b) {
+    b.addEventListener('click', function () { S.grade = +b.dataset.grade; document.querySelectorAll('[data-grade]').forEach(function (o) { o.setAttribute('aria-checked', o === b ? 'true' : 'false'); }); checkWelcome(); });
+  });
+
+  /* ---------- listening ---------- */
+  var audio = $('audio'), playBtn = $('play'), clip = null, playsLeft = 2, counted = false;
+  var fmt = function (t) { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  function stopAudio() { try { audio.pause(); } catch (e) {} playBtn.classList.remove('is-on'); }
+  function listen(i) {
+    clip = CLIPS[i]; playsLeft = 2; counted = false;
+    audio.src = clip.src; $('track').style.width = '0'; $('ptime').textContent = '0:00 / ' + fmt(clip.end);
+    $('plays').textContent = '2 écoutes'; playBtn.disabled = false; $('perr').hidden = true;
+    $('psrc').innerHTML = 'Source : VOA Learning English, « <a href="' + clip.url + '" target="_blank" rel="noopener" lang="en">' + clip.title + '</a> », Voice of America, domaine public. Seul le début de l’extrait est joué.';
+    S.listen[i] = S.listen[i] || [-1, -1];
+    $('qs').innerHTML = clip.qs.map(function (q, qi) {
+      return '<div class="q"><p lang="en">' + q.q + '</p><div class="opts" role="radiogroup">' + q.o.map(function (o, oi) {
+        return '<button class="tile" type="button" role="radio" lang="en" aria-checked="' + (S.listen[i][qi] === oi) + '" data-q="' + qi + '" data-o="' + oi + '">' + o + '</button>';
+      }).join('') + '</div></div>';
+    }).join('');
+    checkListen();
+  }
+  function checkListen() { var f = flow[pos]; var a = S.listen[f.i]; next.disabled = !(a && a[0] >= 0 && a[1] >= 0); hint.textContent = next.disabled ? 'Réponds aux deux questions.' : ''; }
+  $('qs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-q]'); if (!b) return;
+    var f = flow[pos]; S.listen[f.i][+b.dataset.q] = +b.dataset.o;
+    b.parentNode.querySelectorAll('[data-o]').forEach(function (o) { o.setAttribute('aria-checked', o === b ? 'true' : 'false'); });
+    checkListen();
+  });
+  playBtn.addEventListener('click', function () {
+    if (!clip) return;
+    if (!audio.paused) { stopAudio(); return; }
+    if (playsLeft <= 0) return;
+    if (audio.currentTime >= clip.end - 0.3) audio.currentTime = 0;
+    counted = false;
+    var p = audio.play(); playBtn.classList.add('is-on');
+    if (p && p.catch) p.catch(function () { playBtn.classList.remove('is-on'); $('perr').hidden = false; });
+  });
+  audio.addEventListener('playing', function () { if (!counted && audio.currentTime < 1) { counted = true; playsLeft -= 1; $('plays').textContent = playsLeft > 0 ? 'encore ' + playsLeft + ' écoute' : 'plus d’écoute'; } });
+  audio.addEventListener('timeupdate', function () {
+    if (!clip) return;
+    var t = audio.currentTime; $('track').style.width = Math.min(100, t / clip.end * 100) + '%'; $('ptime').textContent = fmt(t) + ' / ' + fmt(clip.end);
+    if (t >= clip.end) { audio.pause(); audio.currentTime = 0; playBtn.classList.remove('is-on'); $('track').style.width = '100%'; if (playsLeft <= 0) playBtn.disabled = true; }
+  });
+  audio.addEventListener('ended', function () { playBtn.classList.remove('is-on'); if (playsLeft <= 0) playBtn.disabled = true; });
+  audio.addEventListener('error', function () { if (audio.getAttribute('src')) { $('perr').hidden = false; playBtn.classList.remove('is-on'); } });
+
+  /* ---------- build the sentence ---------- */
+  var order = [], shuffled = [];
+  function build(i) {
+    var item = BUILD[i];
+    shuffled = item.parts.map(function (p, k) { return k; });
+    var seed = i * 7 + 3; for (var k = shuffled.length - 1; k > 0; k--) { seed = (seed * 9301 + 49297) % 233280; var r = Math.floor(seed / 233280 * (k + 1)); var tmp = shuffled[k]; shuffled[k] = shuffled[r]; shuffled[r] = tmp; }
+    if (shuffled.every(function (v, k) { return v === k; })) shuffled.reverse();
+    order = [];
+    $('bsrc').innerHTML = 'Phrase tirée de VOA Learning English, « <a href="' + CLIPS[item.src].url + '" target="_blank" rel="noopener" lang="en">' + CLIPS[item.src].title + '</a> », domaine public.';
+    paintBuild();
+  }
+  function paintBuild() {
+    var item = BUILD[flow[pos].i];
+    $('bank').innerHTML = shuffled.map(function (k) { return '<button class="word' + (order.indexOf(k) >= 0 ? ' is-used' : '') + '" type="button" lang="en" data-k="' + k + '">' + item.parts[k] + '</button>'; }).join('');
+    $('answer').innerHTML = order.map(function (k, j) { return '<button class="word" type="button" lang="en" data-j="' + j + '">' + item.parts[k] + '</button>'; }).join('');
+    next.disabled = order.length !== item.parts.length;
+    hint.textContent = next.disabled ? 'Utilise tous les blocs.' : '';
+    S.build[flow[pos].i] = order.length === item.parts.length && order.every(function (v, k) { return v === k; }) ? 1 : 0;
+  }
+  $('bank').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; order.push(+b.dataset.k); paintBuild(); });
+  $('answer').addEventListener('click', function (e) { var b = e.target.closest('[data-j]'); if (!b) return; order.splice(+b.dataset.j, 1); paintBuild(); });
+
+  /* ---------- can-do ---------- */
+  var ANS = ['Oui', 'Un peu', 'Pas encore'];
+  function cando(i) {
+    var g = CANDO[i]; $('cd-title').textContent = g.skill; $('cd-lead').textContent = g.lead;
+    S.cando[i] = S.cando[i] || [-1, -1, -1];
+    $('cds').innerHTML = g.items.map(function (t, k) {
+      return '<div class="cando"><p>' + t + '</p><div class="row3" role="radiogroup">' + ANS.map(function (a, ai) {
+        return '<button class="tile" type="button" role="radio" aria-checked="' + (S.cando[i][k] === ai) + '" data-k="' + k + '" data-a="' + ai + '">' + a + '</button>';
+      }).join('') + '</div></div>';
+    }).join('');
+    checkCando();
+  }
+  function checkCando() { var a = S.cando[flow[pos].i]; next.disabled = a.some(function (v) { return v < 0; }); hint.textContent = next.disabled ? 'Réponds aux trois phrases.' : ''; }
+  $('cds').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-a]'); if (!b) return;
+    S.cando[flow[pos].i][+b.dataset.k] = +b.dataset.a;
+    b.parentNode.querySelectorAll('[data-a]').forEach(function (o) { o.setAttribute('aria-checked', o === b ? 'true' : 'false'); });
+    checkCando();
+  });
+
+  /* ---------- speaking ---------- */
+  var C = 2 * Math.PI * 86, timer = null, rec = null, stream = null, chunks = [], phase = 'idle', micReady = Promise.resolve(null);
+  $('ring').style.strokeDasharray = C;
+  function ring(left, total) { $('ring').style.strokeDashoffset = C * (1 - left / total); $('rnum').textContent = fmt(left); }
+  function speak() {
+    phase = 'idle'; ring(30, 30); $('rlab').textContent = 'Préparation';
+    $('r-go').hidden = false; $('r-stop').hidden = true; $('rstate').textContent = 'Touche « Je commence » quand tu es prêt.';
+    $('crit').hidden = true; $('mine').hidden = true;
+    next.disabled = true; hint.textContent = 'Parle, puis évalue-toi.';
+    $('crit').querySelectorAll('.tile').forEach(function (t) { t.remove(); });
+    CRIT.forEach(function (c, k) {
+      var b = document.createElement('button'); b.className = 'tile'; b.type = 'button'; b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', S.crit[k] ? 'true' : 'false');
+      b.innerHTML = '<span class="box">' + CHECK + '</span><span>' + c + '</span>';
+      b.addEventListener('click', function () { S.crit[k] = S.crit[k] ? 0 : 1; b.setAttribute('aria-checked', S.crit[k] ? 'true' : 'false'); });
+      $('crit').appendChild(b);
+    });
+  }
+  function countdown(total, label, done) {
+    clearInterval(timer); var left = total; $('rlab').innerHTML = label; ring(left, total);
+    timer = setInterval(function () { left -= 1; ring(left, total); if (left <= 0) { clearInterval(timer); done(); } }, 1000);
+  }
+  function startRecording() {
+    phase = 'speak'; $('r-stop').hidden = false;
+    $('rstate').innerHTML = 'Parle maintenant, à voix haute.';
+    countdown(90, '<span class="recdot"></span>À toi', finishSpeaking);
+    micReady.then(function (st) {
+      if (!st || phase !== 'speak') { if (!st) $('rstate').textContent = 'Pas de micro : parle quand même à voix haute.'; return; }
+      stream = st; chunks = [];
+      try { rec = new MediaRecorder(st); } catch (e) { rec = null; }
+      if (rec) { rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); }; rec.onstop = function () { var blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); $('mine').src = URL.createObjectURL(blob); $('mine').hidden = false; S.recorded = true; }; rec.start(); }
+    });
+  }
+  function finishSpeaking() {
+    if (phase !== 'speak') return; phase = 'done'; clearInterval(timer);
+    if (rec && rec.state !== 'inactive') rec.stop();
+    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+    $('r-stop').hidden = true; $('rlab').textContent = 'Terminé';
+    $('rstate').textContent = rec ? 'Écoute ton enregistrement, puis évalue-toi.' : 'Évalue-toi.';
+    $('crit').hidden = false; next.disabled = false; hint.textContent = '';
+  }
+  $('r-go').addEventListener('click', function () {
+    this.hidden = true; phase = 'prep'; $('rstate').textContent = 'Prépare tes idées dans ta tête.';
+    micReady = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) ? navigator.mediaDevices.getUserMedia({ audio: true }).catch(function () { return null; }) : Promise.resolve(null);
+    countdown(30, 'Préparation', startRecording);
+    $('r-stop').hidden = false; $('r-stop').textContent = 'Je suis prêt';
+  });
+  $('r-stop').addEventListener('click', function () {
+    if (phase === 'prep') { clearInterval(timer); this.textContent = "J'ai fini"; startRecording(); return; }
+    finishSpeaking();
+  });
+
+  /* ---------- scoring ---------- */
+  function scoreListen() {
+    var pts = CLIPS.map(function (c, i) { var a = S.listen[i] || []; return c.qs.reduce(function (s, q, qi) { return s + (a[qi] === q.a ? 1 : 0); }, 0); });
+    var lv = 0;
+    if (pts[0] >= 1) lv = 1;
+    if (pts[0] + pts[1] >= 3) lv = 1.5;
+    if (lv >= 1.5 && pts[2] >= 2) lv = 2;
+    if (lv >= 2 && pts[3] >= 1) lv = 2.5;
+    if (lv >= 2 && pts[3] >= 2 && pts[0] + pts[1] + pts[2] >= 5) lv = 3;
+    return lv;
+  }
+  function scoreCando(i) {
+    var a = S.cando[i] || [2, 2, 2], v = [1, 0.5, 0], lv = 0;
+    for (var k = 0; k < 3; k++) { var s = v[a[k]]; if (s === 1) lv = k + 1; else if (s === 0.5) { lv = k + 0.5; break; } else break; }
+    return lv;
+  }
+  function level(x) { var b = Math.floor(x); var t = LV[Math.min(3, b)]; if (x - b >= 0.5 && b < 3) t += '+'; return b < 1 ? (x >= 0.5 ? 'A1+' : 'A1') : t; }
+  function results() {
+    var co = scoreListen();
+    var eoi = scoreCando(1);
+    var crit = S.crit.reduce(function (s, v) { return s + v; }, 0);
+    var speakLv = [0.5, 1, 1.5, 2, 2.5][crit];
+    var eoc = Math.min(3, (scoreCando(2) + speakLv) / 2);
+    eoc = Math.floor(eoc * 2) / 2;
+    var build = S.build.reduce(function (s, v) { return s + (v || 0); }, 0);
+    return { co: co, eoi: eoi, eoc: eoc, build: build };
+  }
+
+  /* ---------- the code ----------
+     SL1-<CLASS>-<NICK>-<13 chars> : Crockford base32 of 8 bytes.
+     bits, high to low: day since 2026-01-01 (12) · grade (2) · listening answers right/wrong (8) · sentences right/wrong (4) ·
+     can-do answers 9 x 2 bits (18) · self-check criteria (4) · recorded (1) = 49 bits, then 7 bits of padding and a checksum byte. */
+  var B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  function makeCode() {
+    var day = Math.max(0, Math.min(4095, Math.floor((Date.now() - Date.UTC(2026, 0, 1)) / 864e5)));
+    var bits = '';
+    var put = function (v, n) { bits += (v >>> 0).toString(2).padStart(n, '0').slice(-n); };
+    put(day, 12); put(Math.max(0, S.grade), 2);
+    CLIPS.forEach(function (c, i) { c.qs.forEach(function (q, qi) { put((S.listen[i] || [])[qi] === q.a ? 1 : 0, 1); }); });
+    BUILD.forEach(function (b, i) { put(S.build[i] ? 1 : 0, 1); });
+    for (var i = 0; i < 3; i++) for (var k = 0; k < 3; k++) put(Math.max(0, (S.cando[i] || [])[k]), 2);
+    S.crit.forEach(function (v) { put(v, 1); });
+    put(S.recorded ? 1 : 0, 1);
+    while (bits.length < 56) bits += '0';
+    var bytes = []; for (var j = 0; j < 56; j += 8) bytes.push(parseInt(bits.slice(j, j + 8), 2));
+    var txt = S.cls + S.nick, sum = 0; bytes.forEach(function (b) { sum = (sum * 31 + b) & 255; }); for (var t = 0; t < txt.length; t++) sum = (sum * 31 + txt.charCodeAt(t)) & 255;
+    bytes.push(sum);
+    var all = bytes.map(function (b) { return b.toString(2).padStart(8, '0'); }).join('');
+    while (all.length % 5) all += '0';
+    var out = ''; for (var m = 0; m < all.length; m += 5) out += B32[parseInt(all.slice(m, m + 5), 2)];
+    return 'SL1-' + S.cls + '-' + S.nick + '-' + out.slice(0, 4) + '-' + out.slice(4, 8) + '-' + out.slice(8);
+  }
+
+  /* ---------- results ---------- */
+  function bar(label, x) {
+    var cells = [0, 1, 2, 3].map(function (k) { var c = x >= k + 1 ? 'on' : (x >= k + 0.5 ? 'half' : ''); return '<i class="' + c + '"></i>'; }).join('');
+    return '<div class="lv"><div class="lv__top"><span>' + label + '</span><em>' + level(x) + '</em></div><div class="scale" aria-hidden="true">' + cells + '</div><div class="scale-l" aria-hidden="true"><span>A1</span><span>A2</span><span>B1</span><span>B2</span></div></div>';
+  }
+  function result() {
+    var r = results();
+    $('levels').innerHTML = bar('Écouter', r.co) + bar('Prendre part à une conversation', r.eoi) + bar('Parler en continu', r.eoc);
+    var code = makeCode(); $('code').textContent = code;
+    var weakest = [['écouter', r.co], ['échanger', r.eoi], ['parler en continu', r.eoc]].sort(function (a, b) { return a[1] - b[1]; })[0];
+    var tips = {
+      'écouter': 'Écoute 5 minutes d’anglais par jour avec le texte sous les yeux, par exemple sur VOA Learning English, puis réécoute sans le texte.',
+      'échanger': 'Entraîne-toi à poser et à répondre à des questions courtes : demande ton chemin, commande, présente-toi.',
+      'parler en continu': 'Parle une minute par jour sur un sujet simple et enregistre-toi. Ajoute à chaque fois une raison avec <i lang="en">because</i>.'
+    };
+    $('advice').innerHTML = '<b>À travailler en premier : ' + weakest[0] + '</b><span>' + tips[weakest[0]] + '</span><span class="small">Phrases remises dans l’ordre : ' + r.build + ' sur 4.</span>';
+    var best = Math.max(r.co, r.eoi, r.eoc);
+    $('r-msg').innerHTML = best >= 2 ? 'Bravo&nbsp;! Tu as déjà de bonnes bases. On continue&nbsp;?' : 'C’est un bon début. On va progresser ensemble&nbsp;!';
+    try { localStorage.setItem('speaklab-test', JSON.stringify({ code: code, when: Date.now(), r: r })); } catch (e) {}
+    $('copy').textContent = 'Copier le code';
+  }
+  $('copy').addEventListener('click', function () {
+    var btn = this, code = $('code').textContent;
+    var done = function (m) { btn.textContent = m; setTimeout(function () { btn.textContent = 'Copier le code'; }, 2200); };
+    var sel = function () { var rg = document.createRange(); rg.selectNodeContents($('code')); var s = window.getSelection(); s.removeAllRanges(); s.addRange(rg); done('Code sélectionné'); };
+    try { navigator.clipboard.writeText(code).then(function () { done('Code copié'); }, sel); } catch (e) { sel(); }
+  });
+  $('again').addEventListener('click', function () {
+    S.listen = []; S.build = []; S.cando = []; S.crit = [0, 0, 0, 0]; S.recorded = false; pos = 1; show();
+  });
+
+  /* a previous result: offer it straight away */
+  try {
+    var prev = JSON.parse(localStorage.getItem('speaklab-test') || 'null');
+    if (prev && prev.code) { var p = document.createElement('p'); p.className = 'privacy'; p.innerHTML = 'Tu as déjà fait le test. Ton dernier code : <b style="user-select:all">' + prev.code + '</b>'; screens.welcome.appendChild(p); }
+  } catch (e) {}
+
+  show();
+})();
+</script>
+</body>
+</html>
