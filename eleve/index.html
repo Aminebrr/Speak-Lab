@@ -161,6 +161,9 @@ audio.mine { width: 100%; }
 .advice { border: 2px solid var(--line); border-radius: 18px; padding: 14px 16px; display: grid; gap: 6px; }
 .advice b { font-size: 17px; }
 .small { font-size: 14px; color: var(--mute); }
+.panel-next { border: 2px solid var(--acc); background: var(--acc-soft); border-radius: 18px; padding: 16px; display: grid; gap: 10px; justify-items: start; }
+.panel-next b { font-size: 19px; }
+.chunk { text-decoration: none; display: inline-block; text-align: center; }
 .linkbtn { background: none; border: 0; padding: 0; color: var(--mute); text-decoration: underline; cursor: pointer; font-size: 15px; }
 
 @media (max-width: 420px) {
@@ -287,6 +290,11 @@ audio.mine { width: 100%; }
           <button class="chunk copy" id="copy" type="button">Copier le code</button>
         </div>
         <div class="advice" id="advice"></div>
+        <div class="panel-next">
+          <b>Et maintenant&nbsp;?</b>
+          <span>Ton parcours d’exercices commence au bon niveau pour toi&nbsp;: six étapes pour progresser à l’oral.</span>
+          <a class="chunk" href="parcours.html">Mon parcours</a>
+        </div>
         <button class="linkbtn" id="again" type="button">Refaire le test</button>
       </section>
     </div>
@@ -304,6 +312,64 @@ audio.mine { width: 100%; }
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var MASCOT = '<svg class="mascot" viewBox="0 0 150 128" aria-hidden="true"><path class="mascot__head" d="M 30.0 124.0 C 31.0 112.0 28.0 100.0 26.0 92.0 C 14.0 84.0 5.0 68.0 6.0 50.0 C 7.0 22.0 26.0 4.0 48.0 4.0 C 72.0 4.0 85.0 16.0 86.0 30.0 C 87.0 36.0 87.0 41.0 88.0 44.0 C 91.0 50.0 100.0 57.0 100.0 62.0 C 100.0 66.0 95.0 67.0 92.0 67.0 C 94.0 68.5 95.0 71.0 95.0 73.0 L 90.5 74.5 L 94.0 77.0 C 95.0 80.0 93.0 83.0 90.0 84.0 C 92.0 87.0 90.0 91.0 86.0 92.0 C 80.0 94.0 70.0 94.0 66.0 97.0 C 64.0 106.0 66.0 118.0 70.0 124.0 Z"/><g class="mascot__waves" transform="translate(104 74)"><path d="M0 -10 A10 10 0 0 1 0 10"/><path d="M8 -20 A22 22 0 0 1 8 20"/><path d="M16 -30 A34 34 0 0 1 16 30"/></g></svg>';
   document.querySelectorAll('.mascot-slot').forEach(function (s) { s.outerHTML = MASCOT; });
+
+  /* ---------- Speak Lab codes ----------
+     Shared by the pupil pages (encode) and the teacher page (decode).
+     A code is PREFIX-CLASS-NICK-BODY. BODY is Crockford base32 of the data bytes followed by one checksum byte.
+     Checksum: sum = (sum * 31 + byte) & 255 over the data bytes, then over the characters of CLASS + NICK.
+     SL1 (level test): 7 data bytes, BODY 13 chars, grouped 4-4-5.
+     SL2 (personal path): 10 data bytes, BODY 18 chars, grouped 6-6-6. */
+  var SLC = (function () {
+    var B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+    var SPEC = { SL1: { bytes: 7, groups: [4, 4, 5] }, SL2: { bytes: 10, groups: [6, 6, 6] } };
+    function sum(bytes, txt) {
+      var s = 0, i;
+      for (i = 0; i < bytes.length; i++) s = (s * 31 + bytes[i]) & 255;
+      for (i = 0; i < txt.length; i++) s = (s * 31 + txt.charCodeAt(i)) & 255;
+      return s;
+    }
+    function encode(prefix, cls, nick, bits) {
+      var n = SPEC[prefix].bytes * 8;
+      if (bits.length > n) throw new Error('too many bits');
+      while (bits.length < n) bits += '0';
+      var bytes = [];
+      for (var j = 0; j < n; j += 8) bytes.push(parseInt(bits.slice(j, j + 8), 2));
+      bytes.push(sum(bytes, cls + nick));
+      var all = bytes.map(function (b) { return b.toString(2).padStart(8, '0'); }).join('');
+      while (all.length % 5) all += '0';
+      var out = '';
+      for (var m = 0; m < all.length; m += 5) out += B32[parseInt(all.slice(m, m + 5), 2)];
+      var parts = [], at = 0;
+      SPEC[prefix].groups.forEach(function (g) { parts.push(out.slice(at, at + g)); at += g; });
+      return prefix + '-' + cls + '-' + nick + '-' + parts.join('-');
+    }
+    /* returns { prefix, cls, nick, bits } or { error } */
+    function decode(code) {
+      var m = /^(SL[12])-([A-Z0-9]{2,8})-([A-Z0-9]{2,12})-([0-9A-Z-]+)$/.exec(String(code).trim().toUpperCase());
+      if (!m) return { error: 'format' };
+      var prefix = m[1], cls = m[2], nick = m[3], spec = SPEC[prefix];
+      var body = m[4].replace(/-/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+      var len = Math.ceil((spec.bytes + 1) * 8 / 5);
+      if (body.length !== len) return { error: 'length' };
+      var bits = '';
+      for (var i = 0; i < body.length; i++) {
+        var v = B32.indexOf(body[i]);
+        if (v < 0) return { error: 'char' };
+        bits += v.toString(2).padStart(5, '0');
+      }
+      var bytes = [];
+      for (var j = 0; j < (spec.bytes + 1) * 8; j += 8) bytes.push(parseInt(bits.slice(j, j + 8), 2));
+      var chk = bytes.pop();
+      if (sum(bytes, cls + nick) !== chk) return { error: 'checksum' };
+      return { prefix: prefix, cls: cls, nick: nick, bits: bits.slice(0, spec.bytes * 8) };
+    }
+    function reader(bits) {
+      var at = 0;
+      return function (n) { var v = parseInt(bits.slice(at, at + n), 2); at += n; return v; };
+    }
+    function today() { return Math.max(0, Math.min(4095, Math.floor((Date.now() - Date.UTC(2026, 0, 1)) / 864e5))); }
+    return { encode: encode, decode: decode, reader: reader, today: today };
+  })();
 
   /* ---------- content ----------
      Recordings and sentences: VOA Learning English, produced by the Voice of America (public domain, credit VOA).
@@ -562,26 +628,17 @@ audio.mine { width: 100%; }
   /* ---------- the code ----------
      SL1-<CLASS>-<NICK>-<13 chars> : Crockford base32 of 8 bytes.
      bits, high to low: day since 2026-01-01 (12) · grade (2) · listening answers right/wrong (8) · sentences right/wrong (4) ·
-     can-do answers 9 x 2 bits (18) · self-check criteria (4) · recorded (1) = 49 bits, then 7 bits of padding and a checksum byte. */
-  var B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+     can-do answers 9 x 2 bits (18) · self-check criteria (4) · recorded (1) = 49 bits, then 7 bits of padding and a checksum byte (see SLC). */
   function makeCode() {
-    var day = Math.max(0, Math.min(4095, Math.floor((Date.now() - Date.UTC(2026, 0, 1)) / 864e5)));
     var bits = '';
     var put = function (v, n) { bits += (v >>> 0).toString(2).padStart(n, '0').slice(-n); };
-    put(day, 12); put(Math.max(0, S.grade), 2);
+    put(SLC.today(), 12); put(Math.max(0, S.grade), 2);
     CLIPS.forEach(function (c, i) { c.qs.forEach(function (q, qi) { put((S.listen[i] || [])[qi] === q.a ? 1 : 0, 1); }); });
     BUILD.forEach(function (b, i) { put(S.build[i] ? 1 : 0, 1); });
     for (var i = 0; i < 3; i++) for (var k = 0; k < 3; k++) put(Math.max(0, (S.cando[i] || [])[k]), 2);
     S.crit.forEach(function (v) { put(v, 1); });
     put(S.recorded ? 1 : 0, 1);
-    while (bits.length < 56) bits += '0';
-    var bytes = []; for (var j = 0; j < 56; j += 8) bytes.push(parseInt(bits.slice(j, j + 8), 2));
-    var txt = S.cls + S.nick, sum = 0; bytes.forEach(function (b) { sum = (sum * 31 + b) & 255; }); for (var t = 0; t < txt.length; t++) sum = (sum * 31 + txt.charCodeAt(t)) & 255;
-    bytes.push(sum);
-    var all = bytes.map(function (b) { return b.toString(2).padStart(8, '0'); }).join('');
-    while (all.length % 5) all += '0';
-    var out = ''; for (var m = 0; m < all.length; m += 5) out += B32[parseInt(all.slice(m, m + 5), 2)];
-    return 'SL1-' + S.cls + '-' + S.nick + '-' + out.slice(0, 4) + '-' + out.slice(4, 8) + '-' + out.slice(8);
+    return SLC.encode('SL1', S.cls, S.nick, bits);
   }
 
   /* ---------- results ---------- */
@@ -602,7 +659,7 @@ audio.mine { width: 100%; }
     $('advice').innerHTML = '<b>À travailler en premier : ' + weakest[0] + '</b><span>' + tips[weakest[0]] + '</span><span class="small">Phrases remises dans l’ordre : ' + r.build + ' sur 4.</span>';
     var best = Math.max(r.co, r.eoi, r.eoc);
     $('r-msg').innerHTML = best >= 2 ? 'Bravo&nbsp;! Tu as déjà de bonnes bases. On continue&nbsp;?' : 'C’est un bon début. On va progresser ensemble&nbsp;!';
-    try { localStorage.setItem('speaklab-test', JSON.stringify({ code: code, when: Date.now(), r: r })); } catch (e) {}
+    try { localStorage.setItem('speaklab-test', JSON.stringify({ code: code, when: Date.now(), r: r, cls: S.cls, nick: S.nick, grade: S.grade })); } catch (e) {}
     $('copy').textContent = 'Copier le code';
   }
   $('copy').addEventListener('click', function () {
@@ -618,7 +675,7 @@ audio.mine { width: 100%; }
   /* a previous result: offer it straight away */
   try {
     var prev = JSON.parse(localStorage.getItem('speaklab-test') || 'null');
-    if (prev && prev.code) { var p = document.createElement('p'); p.className = 'privacy'; p.innerHTML = 'Tu as déjà fait le test. Ton dernier code : <b style="user-select:all">' + prev.code + '</b>'; screens.welcome.appendChild(p); }
+    if (prev && prev.code) { var p = document.createElement('p'); p.className = 'privacy'; p.innerHTML = 'Tu as déjà fait le test. Ton dernier code : <b style="user-select:all">' + prev.code + '</b><br><a href="parcours.html" style="color:var(--acc-deep);font-weight:800">Aller à mon parcours d’exercices →</a>'; screens.welcome.appendChild(p); if (prev.cls) { S.cls = prev.cls; S.nick = prev.nick; S.grade = prev.grade; document.querySelectorAll('[data-grade]').forEach(function (o) { o.setAttribute('aria-checked', +o.dataset.grade === S.grade ? 'true' : 'false'); }); } }
   } catch (e) {}
 
   show();
